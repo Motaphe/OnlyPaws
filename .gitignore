@@ -1,0 +1,7 @@
+# Uploads
+uploads/*
+!uploads/.gitkeep
+
+# Docker
+.env
+docker-compose.override.yml
