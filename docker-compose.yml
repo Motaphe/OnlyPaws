@@ -1,0 +1,58 @@
+version: '3.8'
+
+services:
+  web:
+    build: .
+    container_name: onlypaws_web
+    ports:
+      - "3001:80"
+    volumes:
+      - uploads_data:/var/www/html/uploads
+    depends_on:
+      - db
+    networks:
+      - onlypaws_network
+    environment:
+      - DB_HOST=db
+      - DB_USER=onlypaws_user
+      - DB_PASS=onlypaws_password
+      - DB_NAME=onlypaws
+
+  db:
+    image: mysql:8.0
+    container_name: onlypaws_db
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: root_password
+      MYSQL_DATABASE: onlypaws
+      MYSQL_USER: onlypaws_user
+      MYSQL_PASSWORD: onlypaws_password
+    volumes:
+      - db_data:/var/lib/mysql
+    networks:
+      - onlypaws_network
+    ports:
+      - "3307:3306"
+
+  phpmyadmin:
+    image: phpmyadmin/phpmyadmin
+    container_name: onlypaws_phpmyadmin
+    restart: always
+    ports:
+      - "3002:80"
+    environment:
+      PMA_HOST: db
+      PMA_USER: onlypaws_user
+      PMA_PASSWORD: onlypaws_password
+    depends_on:
+      - db
+    networks:
+      - onlypaws_network
+
+volumes:
+  db_data:
+  uploads_data:
+
+networks:
+  onlypaws_network:
+    driver: bridge
